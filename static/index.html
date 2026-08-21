@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Placement Predictor | AI Analytics</title>
+    <meta name="description" content="Predict student campus placement probability based on CGPA, IQ, and Profile Score using machine learning algorithms.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="background-glow blur-1"></div>
+    <div class="background-glow blur-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-badge">
+                <span class="pulse-dot"></span>
+                <span>ML Predictive Analytics</span>
+            </div>
+            <h1 class="app-title">Student Placement <span class="gradient-text">Predictor</span></h1>
+            <p class="app-subtitle">Evaluate campus placement likelihood by analyzing academic performance (CGPA), cognitive score (IQ), and resume quality (Profile Score).</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Column: Input Form -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2><span class="icon">📊</span> Student Profile Metrics</h2>
+                    <p>Adjust parameters using the inputs or range sliders below</p>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="presets-container">
+                    <span class="presets-label">Quick Presets:</span>
+                    <div class="preset-buttons">
+                        <button type="button" class="btn-preset" data-cgpa="8.80" data-iq="98" data-profile="85">
+                            🌟 Top Scholar
+                        </button>
+                        <button type="button" class="btn-preset" data-cgpa="7.20" data-iq="96" data-profile="65">
+                            ⚖️ Average Student
+                        </button>
+                        <button type="button" class="btn-preset" data-cgpa="5.80" data-iq="112" data-profile="45">
+                            ⚠️ At Risk
+                        </button>
+                    </div>
+                </div>
+
+                <form id="prediction-form" class="form-body">
+                    <!-- CGPA Input -->
+                    <div class="form-group">
+                        <div class="input-header">
+                            <label for="cgpa-number">
+                                <span class="label-title">CGPA</span>
+                                <span class="label-hint">(0.00 - 10.00)</span>
+                            </label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="cgpa-number" name="cgpa" min="0.0" max="10.0" step="0.01" value="7.50" required>
+                                <span class="unit">/ 10</span>
+                            </div>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="cgpa-slider" min="0.0" max="10.0" step="0.01" value="7.50" class="range-slider">
+                            <div class="range-labels">
+                                <span>0.0</span>
+                                <span class="benchmark">Avg Placed: 7.45</span>
+                                <span>10.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IQ Input -->
+                    <div class="form-group">
+                        <div class="input-header">
+                            <label for="iq-number">
+                                <span class="label-title">IQ Score</span>
+                                <span class="label-hint">(50 - 150)</span>
+                            </label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="iq-number" name="iq" min="50" max="150" step="1" value="98" required>
+                                <span class="unit">PTS</span>
+                            </div>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="iq-slider" min="50" max="150" step="1" value="98" class="range-slider">
+                            <div class="range-labels">
+                                <span>50</span>
+                                <span class="benchmark">Placed Range: 83-117</span>
+                                <span>150</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Score Input -->
+                    <div class="form-group">
+                        <div class="input-header">
+                            <label for="profile-number">
+                                <span class="label-title">Profile Score</span>
+                                <span class="label-hint">(0 - 100)</span>
+                            </label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="profile-number" name="profile_score" min="0" max="100" step="1" value="70" required>
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="profile-slider" min="0" max="100" step="1" value="70" class="range-slider">
+                            <div class="range-labels">
+                                <span>0%</span>
+                                <span class="benchmark">Avg Overall: 60%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit & Reset -->
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn-primary">
+                            <span class="btn-text">Predict Placement</span>
+                            <span class="btn-icon">🚀</span>
+                        </button>
+                        <button type="button" id="reset-btn" class="btn-secondary">
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Column: Output & Analytics Panel -->
+            <section class="card output-card">
+                <div class="card-header">
+                    <h2><span class="icon">🎯</span> Placement Prediction</h2>
+                    <p>AI model prediction and performance breakdown</p>
+                </div>
+
+                <!-- Initial Idle State -->
+                <div id="result-idle" class="result-state active">
+                    <div class="idle-graphic">
+                        <div class="graphic-ring"></div>
+                        <span class="graphic-icon">⚡</span>
+                    </div>
+                    <h3>Ready to Analyze</h3>
+                    <p>Adjust the student metrics on the left and click <strong>Predict Placement</strong> to evaluate campus placement probability.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="result-loading" class="result-state hidden">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Computing SVM Classifier Decision Matrix...</p>
+                </div>
+
+                <!-- Prediction Active Result State -->
+                <div id="result-display" class="result-state hidden">
+                    <!-- Status Banner -->
+                    <div id="status-banner" class="status-banner">
+                        <div class="banner-badge" id="status-badge">
+                            <span class="status-icon" id="status-icon">🎉</span>
+                            <span class="status-title" id="status-title">High Placement Likelihood</span>
+                        </div>
+                        <p class="status-description" id="status-description">This student profile exhibits characteristics highly aligned with historical placement success.</p>
+                    </div>
+
+                    <!-- Score Gauge Container -->
+                    <div class="metrics-summary">
+                        <div class="gauge-card">
+                            <div class="gauge-body">
+                                <svg class="gauge-svg" viewBox="0 0 100 100">
+                                    <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                                    <circle id="gauge-fill" class="gauge-fill" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+                                </svg>
+                                <div class="gauge-content">
+                                    <span id="gauge-value" class="gauge-value">0%</span>
+                                    <span class="gauge-label">Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="decision-info-card">
+                            <div class="info-row">
+                                <span class="info-label">Prediction Outcome</span>
+                                <span id="outcome-value" class="info-val highlight">Placed</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">SVM Decision Score</span>
+                                <span id="decision-score-value" class="info-val">0.0000</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Model Classification</span>
+                                <span class="info-val">Support Vector Machine (RBF Kernel)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parameter Breakdown Bars -->
+                    <div class="breakdown-section">
+                        <h4>Benchmark Comparison</h4>
+                        <div class="breakdown-list">
+                            <!-- CGPA Comparison -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-header">
+                                    <span>CGPA</span>
+                                    <span id="bar-cgpa-val" class="breakdown-val">7.50 / 10</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div id="bar-cgpa-fill" class="progress-bar-fill" style="width: 75%;"></div>
+                                    <div class="marker-line" style="left: 74.5%;" title="Average Placed: 7.45"></div>
+                                </div>
+                                <div class="breakdown-sub">
+                                    <span>Min: 4.6</span>
+                                    <span class="marker-text">Avg Placed: 7.45</span>
+                                    <span>Max: 9.3</span>
+                                </div>
+                            </div>
+
+                            <!-- IQ Comparison -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-header">
+                                    <span>IQ Score</span>
+                                    <span id="bar-iq-val" class="breakdown-val">98 PTS</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div id="bar-iq-fill" class="progress-bar-fill" style="width: 48%;"></div>
+                                    <div class="marker-line" style="left: 45.4%;" title="Average Placed: 96.35"></div>
+                                </div>
+                                <div class="breakdown-sub">
+                                    <span>Min: 83</span>
+                                    <span class="marker-text">Avg Placed: 96.4</span>
+                                    <span>Max: 121</span>
+                                </div>
+                            </div>
+
+                            <!-- Profile Score Comparison -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-header">
+                                    <span>Profile Score</span>
+                                    <span id="bar-profile-val" class="breakdown-val">70%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div id="bar-profile-fill" class="progress-bar-fill" style="width: 70%;"></div>
+                                    <div class="marker-line" style="left: 60.3%;" title="Average Placed: 60.3%"></div>
+                                </div>
+                                <div class="breakdown-sub">
+                                    <span>Min: 23%</span>
+                                    <span class="marker-text">Avg Placed: 60.3%</span>
+                                    <span>Max: 100%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Insights List -->
+                    <div class="insights-section">
+                        <h4>Key Insights</h4>
+                        <ul id="insights-list" class="insights-list">
+                            <!-- Populated dynamically via JavaScript -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Student Placement Predictor &copy; 2026 | Built with FastAPI & Scikit-Learn SVM Engine</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
